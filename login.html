@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kheti Bank Login</title>
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+    /* ---------------- Professional Login CSS ---------------- */
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
+    body {height:100vh; display:flex; justify-content:center; align-items:center; background:linear-gradient(135deg,#4CAF50,#2E7D32);}
+    .login-box {background: rgba(255,255,255,0.95); padding:40px; border-radius:15px; width:100%; max-width:400px; box-shadow:0 10px 25px rgba(0,0,0,0.3); text-align:center;}
+    .login-box img {width:80px; margin-bottom:15px;}
+    .login-box h2 {margin-bottom:25px; color:#2E7D32;}
+    .login-box input {width:100%; padding:12px; margin:10px 0; border-radius:8px; border:1px solid #ccc;}
+    .login-box button {width:100%; padding:12px; background:#2E7D32; border:none; color:white; font-weight:bold; border-radius:8px; cursor:pointer; transition:0.3s;}
+    .login-box button:hover {background:#1B5E20;}
+    #error-msg {color:red; margin-top:10px;}
+</style>
+</head>
+<body>
+
+<div class="login-box">
+    <img src="images/logo.png" alt="Kheti Bank Logo">
+    <h2>Kheti Bank</h2>
+    <form id="loginForm">
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+    </form>
+    <p id="error-msg"></p>
+</div>
+
+<script>
+    // ---------------- Firebase Config ----------------
+    const firebaseConfig = {
+      apiKey: "AIzaSyBe2yH6rpU5fiM3CBMslHeP1otzQj8zLs4",
+      authDomain: "kheti-bank.firebaseapp.com",
+      projectId: "kheti-bank",
+      storageBucket: "kheti-bank.firebasestorage.app",
+      messagingSenderId: "466075795176",
+      appId: "1:466075795176:web:9e4cb14f564fb48dab535d",
+      measurementId: "G-VL63QEH2YJ"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // ---------------- Login Logic ----------------
+    const loginForm = document.getElementById('loginForm');
+    const errorMsg = document.getElementById('error-msg');
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        try {
+            const userCredential = await auth.signInWithEmailAndPassword(email, password);
+            const uid = userCredential.user.uid;
+
+            // Fetch user category from Firestore
+            const userDoc = await db.collection('users').doc(uid).get();
+            if(userDoc.exists){
+                const category = userDoc.data().category || 'user';
+                if(category.toLowerCase() === 'admin'){
+                    window.location.href = 'admin-dashboard.html';
+                } else {
+                    window.location.href = 'user-dashboard.html';
+                }
+            } else {
+                errorMsg.textContent = 'User data not found in database!';
+            }
+        } catch (err) {
+            errorMsg.textContent = err.message;
+        }
+    });
+</script>
+
+</body>
+</html>
